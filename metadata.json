@@ -1,0 +1,6 @@
+{
+  "name": "ИмпортПро",
+  "description": "Учёт закупок из Китая, обмена валюты RUB-USDT-CNY, продаж и чистой прибыли",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,307 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.displayName is string && data.displayName.size() <= 100 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 150)) &&
+             data.customCategories is list && data.customCategories.size() <= 30 &&
+             (data.customCategories.size() == 0 || (data.customCategories[0] is string && data.customCategories[0].size() <= 60)) &&
+             data.customPlatforms is list && data.customPlatforms.size() <= 20 &&
+             (data.customPlatforms.size() == 0 || (data.customPlatforms[0] is string && data.customPlatforms[0].size() <= 60)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidExchangeBatch(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.exchangeDateMillis is int && data.exchangeDateMillis >= 0 &&
+             data.spentRub is number && data.spentRub > 0 &&
+             data.receivedCny is number && data.receivedCny > 0 &&
+             data.remainingCny is number && data.remainingCny >= 0 && data.remainingCny <= data.receivedCny + 0.01 &&
+             data.effectiveRate is number && data.effectiveRate > 0 &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 300)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPurchaseItem(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.purchaseDateMillis is int && data.purchaseDateMillis >= 0 &&
+             data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 150 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.exchangeBatchId is string && data.exchangeBatchId.size() <= 128 &&
+             data.exchangeRateUsed is number && data.exchangeRateUsed > 0 &&
+             data.unitPriceCny is number && data.unitPriceCny > 0 &&
+             data.quantity is int && data.quantity >= 1 && data.quantity <= 1000000 &&
+             data.remainingQuantity is int && data.remainingQuantity >= 0 && data.remainingQuantity <= data.quantity &&
+             data.agentFeePercent is number && data.agentFeePercent >= 0 && data.agentFeePercent <= 100 &&
+             data.totalCnyDeducted is number && data.totalCnyDeducted >= 0 &&
+             data.deliveryCurrency in ['RUB', 'CNY'] &&
+             data.deliveryInputMode in ['TOTAL', 'PER_UNIT'] &&
+             data.deliveryInputAmount is number && data.deliveryInputAmount >= 0 &&
+             data.deliveryCostRub is number && data.deliveryCostRub >= 0 &&
+             data.baseCostRub is number && data.baseCostRub >= 0 &&
+             data.totalLandedCostRub is number && data.totalLandedCostRub >= 0 &&
+             data.landedCostPerUnitRub is number && data.landedCostPerUnitRub >= 0 &&
+             data.status in ['IN_TRANSIT', 'IN_STOCK', 'SOLD', 'PERSONAL_USE'] &&
+             (!('photoBase64' in data) || (data.photoBase64 is string && data.photoBase64.size() <= 150000)) &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 500)) &&
+             (!('allocationsJson' in data) || (data.allocationsJson is string && data.allocationsJson.size() <= 2000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSaleRecord(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.purchaseId is string && data.purchaseId.size() >= 1 && data.purchaseId.size() <= 128 &&
+             data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 150 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.saleDateMillis is int && data.saleDateMillis >= 0 &&
+             data.soldQuantity is int && data.soldQuantity >= 1 && data.soldQuantity <= 1000000 &&
+             data.salePricePerUnitRub is number && data.salePricePerUnitRub >= 0 &&
+             data.platform is string && data.platform.size() >= 1 && data.platform.size() <= 60 &&
+             data.extraExpensesRub is number && data.extraExpensesRub >= 0 &&
+             (!('expensesBreakdown' in data) || (data.expensesBreakdown is string && data.expensesBreakdown.size() <= 300)) &&
+             data.expenseTags is list && data.expenseTags.size() <= 10 &&
+             (data.expenseTags.size() == 0 || (data.expenseTags[0] is string && data.expenseTags[0].size() <= 100)) &&
+             data.grossRevenueRub is number && data.grossRevenueRub >= 0 &&
+             data.cogsRub is number && data.cogsRub >= 0 &&
+             data.netProfitRub is number &&
+             data.roiPercent is number &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCnyDeduction(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.deductionDateMillis is int && data.deductionDateMillis >= 0 &&
+             data.amountCny is number && data.amountCny > 0 &&
+             data.equivalentRub is number && data.equivalentRub >= 0 &&
+             data.batchId is string && data.batchId.size() <= 128 &&
+             data.batchSummary is string && data.batchSummary.size() >= 1 && data.batchSummary.size() <= 150 &&
+             (!('reason' in data) || (data.reason is string && data.reason.size() <= 300)) &&
+             (!('operationType' in data) || (data.operationType in ['DEDUCTION', 'TOP_UP'])) &&
+             (!('remainingCny' in data) || (data.remainingCny is number && data.remainingCny >= 0 && data.remainingCny <= data.amountCny + 0.01)) &&
+             (!('effectiveRate' in data) || (data.effectiveRate is number && data.effectiveRate >= 0)) &&
+             (!('allocationsJson' in data) || (data.allocationsJson is string && data.allocationsJson.size() <= 2000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPersonalUseRecord(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.purchaseId is string && data.purchaseId.size() >= 1 && data.purchaseId.size() <= 128 &&
+             data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 150 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.dateMillis is int && data.dateMillis >= 0 &&
+             data.quantity is int && data.quantity >= 1 && data.quantity <= 1000000 &&
+             data.unitCostRub is number && data.unitCostRub >= 0 &&
+             data.totalCostRub is number && data.totalCostRub >= 0 &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 300)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'customCategories', 'customPlatforms', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'customCategories', 'customPlatforms', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'customCategories', 'customPlatforms', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /exchangeBatches/{batchId} {
+        allow get: if isOwner(userId) && isValidId(batchId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(batchId) &&
+                         incoming().keys().hasAll(['userId', 'exchangeDateMillis', 'spentRub', 'receivedCny', 'remainingCny', 'effectiveRate', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'exchangeDateMillis', 'spentRub', 'receivedCny', 'remainingCny', 'effectiveRate', 'note', 'createdAt', 'updatedAt']) &&
+                         isValidExchangeBatch(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(batchId) &&
+                         isValidExchangeBatch(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['remainingCny', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['exchangeDateMillis', 'spentRub', 'receivedCny', 'remainingCny', 'effectiveRate', 'note', 'updatedAt'])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(batchId);
+      }
+
+      match /cnyDeductions/{deductionId} {
+        allow get: if isOwner(userId) && isValidId(deductionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(deductionId) &&
+                         incoming().keys().hasAll(['userId', 'deductionDateMillis', 'amountCny', 'equivalentRub', 'batchId', 'batchSummary', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'deductionDateMillis', 'amountCny', 'equivalentRub',
+                           'batchId', 'batchSummary', 'reason', 'operationType',
+                           'remainingCny', 'effectiveRate', 'allocationsJson',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCnyDeduction(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(deductionId) &&
+                         isValidCnyDeduction(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['remainingCny', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(deductionId);
+      }
+
+      match /purchases/{purchaseId} {
+        allow get: if isOwner(userId) && isValidId(purchaseId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(purchaseId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'purchaseDateMillis', 'productName', 'category',
+                           'exchangeBatchId', 'exchangeRateUsed', 'unitPriceCny',
+                           'quantity', 'remainingQuantity', 'agentFeePercent',
+                           'totalCnyDeducted', 'deliveryCurrency', 'deliveryInputMode',
+                           'deliveryInputAmount', 'deliveryCostRub', 'baseCostRub',
+                           'totalLandedCostRub', 'landedCostPerUnitRub', 'status',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'purchaseDateMillis', 'productName', 'category',
+                           'exchangeBatchId', 'exchangeRateUsed', 'unitPriceCny',
+                           'quantity', 'remainingQuantity', 'agentFeePercent',
+                           'totalCnyDeducted', 'deliveryCurrency', 'deliveryInputMode',
+                           'deliveryInputAmount', 'deliveryCostRub', 'baseCostRub',
+                           'totalLandedCostRub', 'landedCostPerUnitRub', 'status',
+                           'photoBase64', 'note', 'allocationsJson', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidPurchaseItem(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(purchaseId) &&
+                         isValidPurchaseItem(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action 1: Sale deduction or status transition
+                           incoming().diff(existing()).affectedKeys().hasOnly(['remainingQuantity', 'status', 'updatedAt']) ||
+                           // Action 2: Edit purchase fields / photo / note
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'purchaseDateMillis', 'productName', 'category', 'status',
+                             'photoBase64', 'note', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(purchaseId);
+      }
+
+      match /sales/{saleId} {
+        allow get: if isOwner(userId) && isValidId(saleId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(saleId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'purchaseId', 'productName', 'category',
+                           'saleDateMillis', 'soldQuantity', 'salePricePerUnitRub',
+                           'platform', 'extraExpensesRub', 'expenseTags',
+                           'grossRevenueRub', 'cogsRub', 'netProfitRub',
+                           'roiPercent', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'purchaseId', 'productName', 'category',
+                           'saleDateMillis', 'soldQuantity', 'salePricePerUnitRub',
+                           'platform', 'extraExpensesRub', 'expensesBreakdown', 'expenseTags',
+                           'grossRevenueRub', 'cogsRub', 'netProfitRub',
+                           'roiPercent', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSaleRecord(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(saleId) &&
+                         isValidSaleRecord(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'saleDateMillis', 'platform', 'expensesBreakdown', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(saleId);
+      }
+
+      match /personalUses/{recordId} {
+        allow get: if isOwner(userId) && isValidId(recordId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(recordId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'purchaseId', 'productName', 'category',
+                           'dateMillis', 'quantity', 'unitCostRub', 'totalCostRub',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'purchaseId', 'productName', 'category',
+                           'dateMillis', 'quantity', 'unitCostRub', 'totalCostRub',
+                           'note', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidPersonalUseRecord(incoming(), userId);
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(recordId);
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">ИмпортПро</string>
+    <string name="widget_label">ИмпортПро: Баланс и склад</string>
+    <string name="widget_description">Баланс юаней, средний курс, склад, прибыль за месяц и быстрые действия</string>
+    <string name="widget_action_calc">Быстрый калькулятор</string>
+    <string name="widget_action_purchase">Новая закупка</string>
+    <string name="widget_action_exchange">Новый обмен</string>
+    <string name="widget_action_settings">Настроить прозрачность виджета</string>
+</resources>

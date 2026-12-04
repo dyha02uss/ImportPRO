@@ -1,0 +1,457 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Профиль пользователя и пользовательские справочники категорий и площадок",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID пользователя Firebase Auth"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Имя пользователя"
+        },
+        "email": {
+          "type": "string",
+          "description": "Email пользователя"
+        },
+        "customCategories": {
+          "type": "array",
+          "description": "Пользовательские категории товаров"
+        },
+        "customPlatforms": {
+          "type": "array",
+          "description": "Пользовательские площадки продаж"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Серверное время создания (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Серверное время обновления (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": ["userId", "displayName", "customCategories", "customPlatforms", "createdAt", "updatedAt"]
+    },
+    "ExchangeBatch": {
+      "title": "ExchangeBatch",
+      "description": "Партия обмена RUB -> USDT -> CNY",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID владельца"
+        },
+        "exchangeDateMillis": {
+          "type": "integer",
+          "description": "Дата обмена в миллисекундах"
+        },
+        "spentRub": {
+          "type": "number",
+          "description": "Потрачено рублей"
+        },
+        "receivedCny": {
+          "type": "number",
+          "description": "Получено юаней"
+        },
+        "remainingCny": {
+          "type": "number",
+          "description": "Остаток юаней в партии"
+        },
+        "effectiveRate": {
+          "type": "number",
+          "description": "Рассчитанный курс RUB/CNY"
+        },
+        "note": {
+          "type": "string",
+          "description": "Комментарий к обмену"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Серверное время создания (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Серверное время обновления (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": ["userId", "exchangeDateMillis", "spentRub", "receivedCny", "remainingCny", "effectiveRate", "createdAt", "updatedAt"]
+    },
+    "PurchaseItem": {
+      "title": "PurchaseItem",
+      "description": "Партия закупки товара в Китае",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID владельца"
+        },
+        "purchaseDateMillis": {
+          "type": "integer",
+          "description": "Дата закупки в миллисекундах"
+        },
+        "productName": {
+          "type": "string",
+          "description": "Название товара"
+        },
+        "category": {
+          "type": "string",
+          "description": "Категория товара"
+        },
+        "exchangeBatchId": {
+          "type": "string",
+          "description": "ID связанной партии обмена"
+        },
+        "exchangeRateUsed": {
+          "type": "number",
+          "description": "Применённый курс RUB/CNY"
+        },
+        "unitPriceCny": {
+          "type": "number",
+          "description": "Цена за 1 шт. в юанях"
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Общее количество в партии"
+        },
+        "remainingQuantity": {
+          "type": "integer",
+          "description": "Текущий остаток шт."
+        },
+        "agentFeePercent": {
+          "type": "number",
+          "description": "Комиссия посредника (0 или 5%)"
+        },
+        "totalCnyDeducted": {
+          "type": "number",
+          "description": "Списано юаней с партии обмена"
+        },
+        "deliveryCurrency": {
+          "type": "string",
+          "enum": ["RUB", "CNY"],
+          "description": "Валюта ввода доставки"
+        },
+        "deliveryInputMode": {
+          "type": "string",
+          "enum": ["TOTAL", "PER_UNIT"],
+          "description": "Режим ввода доставки (за партию или за 1 шт.)"
+        },
+        "deliveryInputAmount": {
+          "type": "number",
+          "description": "Введённая сумма доставки"
+        },
+        "deliveryCostRub": {
+          "type": "number",
+          "description": "Итоговая доставка в рублях"
+        },
+        "baseCostRub": {
+          "type": "number",
+          "description": "Базовая стоимость товара с комиссией в рублях"
+        },
+        "totalLandedCostRub": {
+          "type": "number",
+          "description": "Итоговая закупочная себестоимость партии в рублях"
+        },
+        "landedCostPerUnitRub": {
+          "type": "number",
+          "description": "Себестоимость 1 шт. в рублях"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["IN_TRANSIT", "IN_STOCK", "SOLD", "PERSONAL_USE"],
+          "description": "Статус партии товара"
+        },
+        "photoBase64": {
+          "type": "string",
+          "description": "Сжатая миниатюра фото товара в Base64"
+        },
+        "note": {
+          "type": "string",
+          "description": "Заметка по закупке"
+        },
+        "allocationsJson": {
+          "type": "string",
+          "description": "Списания юаней по источникам общего баланса (FIFO)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Серверное время создания (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Серверное время обновления (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "purchaseDateMillis",
+        "productName",
+        "category",
+        "exchangeBatchId",
+        "exchangeRateUsed",
+        "unitPriceCny",
+        "quantity",
+        "remainingQuantity",
+        "agentFeePercent",
+        "totalCnyDeducted",
+        "deliveryCurrency",
+        "deliveryInputMode",
+        "deliveryInputAmount",
+        "deliveryCostRub",
+        "baseCostRub",
+        "totalLandedCostRub",
+        "landedCostPerUnitRub",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SaleRecord": {
+      "title": "SaleRecord",
+      "description": "Запись о продаже товара (полной или частичной)",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID владельца"
+        },
+        "purchaseId": {
+          "type": "string",
+          "description": "ID партии закупки"
+        },
+        "productName": {
+          "type": "string",
+          "description": "Название товара"
+        },
+        "category": {
+          "type": "string",
+          "description": "Категория товара"
+        },
+        "saleDateMillis": {
+          "type": "integer",
+          "description": "Дата продажи в миллисекундах"
+        },
+        "soldQuantity": {
+          "type": "integer",
+          "description": "Количество проданных штук"
+        },
+        "salePricePerUnitRub": {
+          "type": "number",
+          "description": "Цена продажи 1 шт. в рублях"
+        },
+        "platform": {
+          "type": "string",
+          "description": "Площадка продажи"
+        },
+        "extraExpensesRub": {
+          "type": "number",
+          "description": "Сумма доп. расходов на продажу в рублях"
+        },
+        "expensesBreakdown": {
+          "type": "string",
+          "description": "Текстовая расшифровка доп. расходов"
+        },
+        "expenseTags": {
+          "type": "array",
+          "description": "Теги позиций доп. расходов"
+        },
+        "grossRevenueRub": {
+          "type": "number",
+          "description": "Валовая выручка в рублях"
+        },
+        "cogsRub": {
+          "type": "number",
+          "description": "Себестоимость проданных единиц в рублях"
+        },
+        "netProfitRub": {
+          "type": "number",
+          "description": "Чистая прибыль в рублях"
+        },
+        "roiPercent": {
+          "type": "number",
+          "description": "Реальная рентабельность ROI в %"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Серверное время создания (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Серверное время обновления (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "purchaseId",
+        "productName",
+        "category",
+        "saleDateMillis",
+        "soldQuantity",
+        "salePricePerUnitRub",
+        "platform",
+        "extraExpensesRub",
+        "expenseTags",
+        "grossRevenueRub",
+        "cogsRub",
+        "netProfitRub",
+        "roiPercent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CnyDeduction": {
+      "title": "CnyDeduction",
+      "description": "Ручное списание юаней с баланса (неучтённые покупки или корректировка)",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID владельца"
+        },
+        "deductionDateMillis": {
+          "type": "integer",
+          "description": "Дата списания в миллисекундах"
+        },
+        "amountCny": {
+          "type": "number",
+          "description": "Списанная сумма в юанях"
+        },
+        "equivalentRub": {
+          "type": "number",
+          "description": "Эквивалент в рублях по курсу списанных партий"
+        },
+        "batchId": {
+          "type": "string",
+          "description": "ID партии обмена (пусто, если списано с нескольких партий)"
+        },
+        "batchSummary": {
+          "type": "string",
+          "description": "Описание источника списания"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Причина или комментарий к операции"
+        },
+        "operationType": {
+          "type": "string",
+          "enum": ["DEDUCTION", "TOP_UP"],
+          "description": "Тип операции с общим балансом юаней"
+        },
+        "remainingCny": {
+          "type": "number",
+          "description": "Неизрасходованный остаток юаней (для прихода)"
+        },
+        "effectiveRate": {
+          "type": "number",
+          "description": "Необязательный курс рубль/юань для прихода"
+        },
+        "allocationsJson": {
+          "type": "string",
+          "description": "Списания юаней по источникам общего баланса (FIFO)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Серверное время создания (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Серверное время обновления (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": ["userId", "deductionDateMillis", "amountCny", "equivalentRub", "batchId", "batchSummary", "createdAt", "updatedAt"]
+    },
+    "PersonalUseRecord": {
+      "title": "PersonalUseRecord",
+      "description": "Списание товара в личное пользование (без учёта в продажах и прибыли)",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID владельца"
+        },
+        "purchaseId": {
+          "type": "string",
+          "description": "ID партии закупки"
+        },
+        "productName": {
+          "type": "string",
+          "description": "Название товара"
+        },
+        "category": {
+          "type": "string",
+          "description": "Категория товара"
+        },
+        "dateMillis": {
+          "type": "integer",
+          "description": "Дата списания в миллисекундах"
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Количество списанных штук"
+        },
+        "unitCostRub": {
+          "type": "number",
+          "description": "Себестоимость 1 шт. в рублях"
+        },
+        "totalCostRub": {
+          "type": "number",
+          "description": "Списанная себестоимость в рублях"
+        },
+        "note": {
+          "type": "string",
+          "description": "Комментарий к списанию себе"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Серверное время создания (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Серверное время обновления (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": ["userId", "purchaseId", "productName", "category", "dateMillis", "quantity", "unitCostRub", "totalCostRub", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Профиль и настройки пользователя"
+    },
+    "/users/{userId}/exchangeBatches/{batchId}": {
+      "schema": { "$ref": "#/entities/ExchangeBatch" },
+      "description": "Партии обмена валюты RUB -> CNY"
+    },
+    "/users/{userId}/cnyDeductions/{deductionId}": {
+      "schema": { "$ref": "#/entities/CnyDeduction" },
+      "description": "Ручные списания юаней с баланса"
+    },
+    "/users/{userId}/purchases/{purchaseId}": {
+      "schema": { "$ref": "#/entities/PurchaseItem" },
+      "description": "Закупки и складские остатки товаров"
+    },
+    "/users/{userId}/sales/{saleId}": {
+      "schema": { "$ref": "#/entities/SaleRecord" },
+      "description": "История продаж и чистой прибыли"
+    },
+    "/users/{userId}/personalUses/{recordId}": {
+      "schema": { "$ref": "#/entities/PersonalUseRecord" },
+      "description": "История списаний товаров в личное пользование"
+    }
+  }
+}
